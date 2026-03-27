@@ -1,0 +1,92 @@
+server:
+  port: 8088
+
+---
+
+spring:
+  profiles: default
+  cloud:
+    gateway:
+#<<< API Gateway / Routes
+      routes:
+        - id: DeliveryManagement
+          uri: http://localhost:8082
+          predicates:
+            - Path=/deliveries/**, /riderAssignments/**, /deliveryStatuses/**, /riderAssignmentLists/**
+        - id: OrderManagement
+          uri: http://localhost:8083
+          predicates:
+            - Path=/orders/**, /orderStatusHistories/**, /orderSummaries/**, /statusHistoryLogs/**, /orderDetails/**
+        - id: StoreCookingManagement
+          uri: http://localhost:8084
+          predicates:
+            - Path=/cookingOrders/**, /cookingProcesses/**, /cookingProcessDashboards/**, /cookingOrderLists/**, /cookingOrderDetails/**
+        - id: OrderQuery
+          uri: http://localhost:8085
+          predicates:
+            - Path=/orderViews/**, /paymentViews/**, /cookingViews/**, /deliveryViews/**, /cookingProgressDetails/**, /orderStatusOverviews/**, /paymentStatusSummaries/**, /deliveryStatusDetails/**
+        - id: ui
+          uri: http://localhost:8086
+          predicates:
+            - Path=, 
+        - id: frontend
+          uri: http://localhost:8080
+          predicates:
+            - Path=/**
+#>>> API Gateway / Routes
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "*"
+            allowedMethods:
+              - "*"
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+
+
+---
+
+spring:
+  profiles: docker
+  cloud:
+    gateway:
+      routes:
+        - id: DeliveryManagement
+          uri: http://deliveryManagement:8080
+          predicates:
+            - Path=/deliveries/**, /riderAssignments/**, 
+        - id: OrderManagement
+          uri: http://orderManagement:8080
+          predicates:
+            - Path=/orders/**, /orderStatusHistories/**, 
+        - id: StoreCookingManagement
+          uri: http://storeCookingManagement:8080
+          predicates:
+            - Path=/cookingOrders/**, /cookingProcesses/**, 
+        - id: OrderQuery
+          uri: http://orderQuery:8080
+          predicates:
+            - Path=/orderViews/**, /paymentViews/**, /cookingViews/**, /deliveryViews/**, 
+        - id: ui
+          uri: http://ui:8080
+          predicates:
+            - Path=, 
+        - id: frontend
+          uri: http://frontend:8080
+          predicates:
+            - Path=/**
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "*"
+            allowedMethods:
+              - "*"
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+
+server:
+  port: 8080
